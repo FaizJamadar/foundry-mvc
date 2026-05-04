@@ -1,0 +1,36 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1 data-i18n="inventory_title">📦 Inventory</h1>
+  <% if (lowStock.length > 0) { %>
+  <div class="alert alert-danger">
+    ⚠️ <%= lowStock.length %> <span data-i18n="low_stock_alert">material(s) are LOW — reorder needed!</span>
+  </div>
+  <% } %>
+</div>
+
+<div class="inventory-grid">
+  <% inventory.forEach(item => { %>
+  <% const pct = Math.min((item.quantity_tons / (item.min_threshold_tons * 3)) * 100, 100); %>
+  <% const isLow = item.quantity_tons <= item.min_threshold_tons; %>
+  <div class="inv-card <%= isLow ? 'inv-low' : '' %>">
+    <div class="inv-name"><%= item.material_name %></div>
+    <div class="inv-qty"><%= item.quantity_tons.toFixed(1) %> <span data-i18n="tons">tons</span></div>
+    <div class="inv-bar-wrap">
+      <div class="inv-bar <%= isLow ? 'inv-bar-red' : 'inv-bar-green' %>" style="width: <%= pct %>%"></div>
+    </div>
+    <div class="inv-threshold">
+      <span data-i18n="min_label">Min:</span> <%= item.min_threshold_tons %>
+      <span data-i18n="tons">tons</span>
+      <span data-i18n="<%= isLow ? 'status_low' : 'status_ok' %>"><%= isLow ? '🔴 LOW' : '🟢 OK' %></span>
+    </div>
+    <form action="/inventory/update" method="POST" class="inv-update-form">
+      <input type="hidden" name="id" value="<%= item.id %>">
+      <input type="number" name="quantity_tons" value="<%= item.quantity_tons %>" step="0.1" min="0" class="inv-input">
+      <button type="submit" class="btn btn-small" data-i18n="btn_update">Update</button>
+    </form>
+  </div>
+  <% }) %>
+</div>
+
+<%- include('partials/footer') %>

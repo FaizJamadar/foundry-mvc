@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+
+<div class="qr-page">
+  <h1 data-i18n="qr_title">QR Code</h1>
+  <p class="subtitle" data-i18n="qr_subtitle">Print and attach to the part bin or mold</p>
+  <div class="qr-container">
+    <img src="<%= qrDataUrl %>" alt="QR Code for <%= qr_code %>">
+    <div class="qr-label"><%= qr_code %></div>
+    <div class="qr-url"><%= url %></div>
+  </div>
+  <div class="action-buttons">
+    <button onclick="window.print()" class="btn btn-primary" data-i18n="btn_print">🖨️ Print QR Code</button>
+    <a href="/" class="btn btn-secondary" data-i18n="btn_back_parts">← Back to Parts</a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

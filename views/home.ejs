@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1 data-i18n="home_title">Select a Part</h1>
+  <p class="subtitle" data-i18n="home_subtitle">Scan a QR code or tap a part below to begin</p>
+</div>
+
+<div class="scan-banner">
+  <span class="scan-icon">📷</span>
+  <span data-i18n="scan_banner">Point camera at part QR code to start instantly</span>
+</div>
+
+<div class="parts-grid">
+  <% products.forEach(p => { %>
+  <a href="/product/<%= p.id %>" class="part-card">
+    <div class="part-icon">
+      <% if (p.metal_type.includes('Iron')) { %>🔩
+      <% } else if (p.metal_type.includes('Aluminum')) { %>⚙️
+      <% } else { %>🔧<% } %>
+    </div>
+    <div class="part-info">
+      <div class="part-name"><%= p.name %></div>
+      <div class="part-meta"><%= p.metal_type %> · <%= p.weight_kg %> kg</div>
+      <div class="part-code"><%= p.qr_code %></div>
+    </div>
+    <div class="part-arrow">›</div>
+  </a>
+  <% }) %>
+</div>
+
+<%- include('partials/footer') %>

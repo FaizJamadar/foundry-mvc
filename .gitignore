@@ -1,0 +1,4 @@
+node_modules/
+db/foundry.db
+db/foundry.db.json
+.env

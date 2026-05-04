@@ -1,0 +1,80 @@
+<%- include('partials/header') %>
+
+<% if (session.status === 'completed') { %>
+<div class="completed-screen">
+  <div class="completed-icon">✅</div>
+  <h1 data-i18n="job_complete">Job Complete!</h1>
+  <p>
+    <%= product.name %> —
+    <span data-i18n="all_stages_done">All <%= stages.length %> stages done.</span>
+  </p>
+  <a href="/" class="btn btn-primary btn-large" data-i18n="btn_new_part">Start New Part</a>
+</div>
+
+<% } else if (currentStage) { %>
+
+<div class="session-header">
+  <a href="/product/<%= product.id %>" class="back-btn">← <%= product.name %></a>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" style="width: <%= ((session.current_stage - 1) / stages.length) * 100 %>%"></div>
+  </div>
+  <div class="progress-text">
+    <span data-i18n="step_label">Step</span>
+    <%= session.current_stage %>
+    <span data-i18n="step_of">of</span>
+    <%= stages.length %>
+  </div>
+</div>
+
+<div class="stage-card">
+  <div class="stage-big-icon"><%= currentStage.icon %></div>
+  <h2 class="stage-title" data-stage-name="<%= currentStage.stage_name %>"><%= currentStage.stage_name %></h2>
+  <p class="stage-instruction" data-stage-instruction="<%= currentStage.instruction %>"><%= currentStage.instruction %></p>
+
+  <% if (currentStage.min_temp_c || currentStage.max_temp_c) { %>
+  <div class="temp-display">
+    <div class="temp-label" data-i18n="temp_target">🌡️ Temperature Target</div>
+    <div class="temp-range">
+      <% if (currentStage.min_temp_c) { %>
+      <span class="temp-min"><%= currentStage.min_temp_c %>°C MIN</span>
+      <% } %>
+      <% if (currentStage.max_temp_c) { %>
+      <span class="temp-max"><%= currentStage.max_temp_c %>°C MAX</span>
+      <% } %>
+    </div>
+    <div class="temp-alert" id="tempAlert">
+      <span class="alert-dot"></span>
+      <span data-i18n="temp_check">Check temperature before proceeding</span>
+    </div>
+  </div>
+  <% } %>
+
+  <% if (currentStage.duration_min) { %>
+  <div class="duration-display">
+    <span class="duration-icon">⏱️</span>
+    <span data-i18n="est_time">Estimated time:</span>
+    <strong><%= currentStage.duration_min %> <span data-i18n="min">min</span></strong>
+  </div>
+  <% } %>
+</div>
+
+<div class="stage-steps-done">
+  <% stages.forEach((s, i) => { %>
+  <div class="step-dot <%= completedIds.includes(s.id) ? 'done' : (i + 1 === session.current_stage ? 'active' : '') %>">
+    <%= completedIds.includes(s.id) ? '✓' : (i + 1) %>
+  </div>
+  <% }) %>
+</div>
+
+<form action="/session/complete-stage" method="POST" class="confirm-form">
+  <input type="hidden" name="session_id" value="<%= session.id %>">
+  <input type="hidden" name="stage_id" value="<%= currentStage.id %>">
+  <button type="submit" class="btn btn-confirm btn-large">
+    ✅ <span class="btn-stage-name" data-stage-name="<%= currentStage.stage_name %>"><%= currentStage.stage_name %></span>
+    <span data-i18n="btn_done_suffix">— Done</span>
+  </button>
+</form>
+
+<% } %>
+
+<%- include('partials/footer') %>

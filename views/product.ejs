@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <a href="/" class="back-btn" data-i18n="back">← Back</a>
+  <h1><%= product.name %></h1>
+  <div class="product-badges">
+    <span class="badge badge-metal"><%= product.metal_type %></span>
+    <span class="badge"><%= product.weight_kg %> kg</span>
+    <span class="badge"><%= product.dimensions %></span>
+  </div>
+</div>
+
+<div class="stages-overview">
+  <h2>
+    <span data-i18n="process_stages">Process Stages</span>
+    (<%= stages.length %> <span data-i18n="steps">steps</span>)
+  </h2>
+  <div class="stage-list">
+    <% stages.forEach((s, i) => { %>
+    <div class="stage-overview-item">
+      <span class="stage-num"><%= i + 1 %></span>
+      <span class="stage-icon"><%= s.icon %></span>
+      <span class="stage-label" data-stage-name="<%= s.stage_name %>"><%= s.stage_name %></span>
+      <% if (s.min_temp_c || s.max_temp_c) { %>
+      <span class="temp-badge">
+        <% if (s.min_temp_c) { %><%= s.min_temp_c %>°<% } %>
+        <% if (s.min_temp_c && s.max_temp_c) { %>–<% } %>
+        <% if (s.max_temp_c) { %><%= s.max_temp_c %>°C<% } %>
+      </span>
+      <% } %>
+    </div>
+    <% }) %>
+  </div>
+</div>
+
+<div class="action-buttons">
+  <a href="/scan/<%= product.qr_code %>" class="btn btn-primary btn-large" data-i18n="btn_start">▶ Start Work Session</a>
+  <a href="/qr/<%= product.qr_code %>" class="btn btn-secondary" data-i18n="btn_qr">📷 View QR Code</a>
+</div>
+
+<%- include('partials/footer') %>
