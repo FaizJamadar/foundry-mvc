@@ -1,0 +1,32 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar', { page: 'inventory', workerName: workerName }) %>
+
+<div class="page">
+  <div class="page-hero">
+    <h1>📦 Material Stock</h1>
+    <p>Current raw material levels</p>
+  </div>
+
+  <% if (lowStock.length > 0) { %>
+  <div class="alert alert-warn">⚠️ <%= lowStock.length %> material(s) are running low — inform your supervisor</div>
+  <% } %>
+
+  <div class="inv-worker-grid">
+    <% inventory.forEach(item => { %>
+    <% const pct = Math.min((item.quantity_tons / (item.min_threshold_tons * 3)) * 100, 100); %>
+    <% const isLow = item.quantity_tons <= item.min_threshold_tons; %>
+    <div class="inv-worker-card <%= isLow ? 'inv-worker-low' : '' %>">
+      <div class="inv-worker-top">
+        <div class="inv-worker-icon"><%= isLow ? '⚠️' : '✅' %></div>
+        <div class="inv-worker-name"><%= item.material_name %></div>
+      </div>
+      <div class="inv-worker-qty"><%= item.quantity_tons.toFixed(1) %> <span>tons</span></div>
+      <div class="inv-bar-wrap"><div class="inv-bar <%= isLow ? 'inv-bar-red' : 'inv-bar-green' %>" style="width:<%= pct %>%"></div></div>
+      <div class="inv-worker-status <%= isLow ? 'text-red' : 'text-green' %>">
+        <%= isLow ? '🔴 Low — Reorder needed' : '🟢 Sufficient stock' %>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

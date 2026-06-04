@@ -9,7 +9,8 @@ const translations = {
     // Home
     home_title: 'Select a Part',
     home_subtitle: 'Scan a QR code or tap a part below to begin',
-    scan_banner: 'Point camera at part QR code to start instantly',
+    scan_banner: 'Scan QR Code',
+    or_select: '— or select manually —',
 
     // Product
     back: '← Back',
@@ -100,7 +101,8 @@ const translations = {
     // Home
     home_title: 'भाग निवडा',
     home_subtitle: 'QR कोड स्कॅन करा किंवा खालील भागावर टॅप करा',
-    scan_banner: 'सुरू करण्यासाठी भागाच्या QR कोडवर कॅमेरा धरा',
+    scan_banner: 'QR कोड स्कॅन करा',
+    or_select: '— किंवा खाली निवडा —',
 
     // Product
     back: '← मागे',

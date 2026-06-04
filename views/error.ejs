@@ -1,10 +1,10 @@
 <%- include('partials/header') %>
-
-<div class="error-page">
-  <div class="error-icon">⚠️</div>
-  <h1 data-i18n="error_title">Something went wrong</h1>
-  <p><%= message %></p>
-  <a href="/" class="btn btn-primary" data-i18n="btn_go_home">← Go Home</a>
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-logo">⚠️</div>
+    <h1 class="login-title" data-i18n="error_title">Something went wrong</h1>
+    <p class="login-sub"><%= message %></p>
+    <a href="/" class="btn btn-primary btn-full" data-i18n="btn_go_home">← Go Home</a>
+  </div>
 </div>
-
 <%- include('partials/footer') %>

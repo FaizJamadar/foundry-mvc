@@ -1,0 +1,82 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/sidebar', { page: page }) %>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <div class="admin-page-title">📈 Reports</div>
+        <div class="admin-page-sub">Shift performance and production summary</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card stat-purple">
+        <div class="stat-icon">✅</div>
+        <div class="stat-num"><%= totalCompleted %></div>
+        <div class="stat-label">Total Completed</div>
+      </div>
+      <div class="stat-card stat-green">
+        <div class="stat-icon">🔄</div>
+        <div class="stat-num"><%= totalActive %></div>
+        <div class="stat-label">Currently Active</div>
+      </div>
+      <div class="stat-card stat-blue">
+        <div class="stat-icon">👷</div>
+        <div class="stat-num"><%= workerStats.length %></div>
+        <div class="stat-label">Workers</div>
+      </div>
+    </div>
+
+    <div class="admin-mid-grid">
+
+      <!-- Worker Performance -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="admin-card-title">👷 Worker Performance</div>
+        </div>
+        <div class="report-worker-list">
+          <% workerStats.forEach(w => { %>
+          <div class="report-worker-row">
+            <div class="report-worker-avatar"><%= w.name.charAt(0) %></div>
+            <div class="report-worker-info">
+              <div class="report-worker-name"><%= w.name %></div>
+              <div class="report-worker-id"><%= w.id %> · <%= w.shift %> Shift</div>
+            </div>
+            <div class="report-worker-stats">
+              <div class="report-stat"><span class="report-stat-num text-green"><%= w.completed %></span><span class="report-stat-label">Done</span></div>
+              <div class="report-stat"><span class="report-stat-num" style="color:var(--brand)"><%= w.active %></span><span class="report-stat-label">Active</span></div>
+              <div class="report-stat"><span class="report-stat-num"><%= w.total %></span><span class="report-stat-label">Total</span></div>
+            </div>
+          </div>
+          <% }) %>
+          <% if (!workerStats.length) { %><div class="empty-row">No worker data</div><% } %>
+        </div>
+      </div>
+
+      <!-- Part Production -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="admin-card-title">🔩 Part Production</div>
+        </div>
+        <div class="sessions-table-wrap">
+          <table class="sessions-table">
+            <thead><tr><th>Part</th><th>Metal</th><th>Completed</th><th>Total Runs</th></tr></thead>
+            <tbody>
+              <% partStats.forEach(p => { %>
+              <tr>
+                <td><div class="td-part-name"><%= p.name %></div></td>
+                <td><span class="metal-tag"><%= p.metal_type %></span></td>
+                <td><span class="text-green" style="font-weight:700"><%= p.completed %></span></td>
+                <td><%= p.total %></td>
+              </tr>
+              <% }) %>
+              <% if (!partStats.length) { %><tr><td colspan="4" class="empty-row">No data yet</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+<%- include('../partials/footer') %>

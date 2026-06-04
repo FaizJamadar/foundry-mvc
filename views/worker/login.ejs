@@ -1,0 +1,64 @@
+<%- include('../partials/header') %>
+<div class="auth-page">
+
+  <!-- Left branding panel -->
+  <div class="auth-brand">
+    <div class="auth-brand-inner">
+      <div class="auth-brand-logo">🏭</div>
+      <h1 class="auth-brand-title">Foundry Guide</h1>
+      <p class="auth-brand-sub">Step-by-step casting process guidance for foundry workers</p>
+      <div class="auth-brand-features">
+        <div class="auth-feature">✅ Stage-by-stage instructions</div>
+        <div class="auth-feature">🌡️ Temperature alerts</div>
+        <div class="auth-feature">🔊 Voice guidance</div>
+        <div class="auth-feature">🇮🇳 English & मराठी</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="auth-form-panel">
+    <div class="auth-form-inner">
+      <h2 class="auth-form-title">Worker Login</h2>
+      <p class="auth-form-sub">Select your name, then enter your PIN</p>
+
+      <% if (typeof error !== 'undefined') { %>
+      <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form action="/login" method="POST" class="auth-form">
+
+        <!-- Worker selection cards -->
+        <div class="worker-select-label">Select Worker</div>
+        <div class="worker-cards">
+          <% workers.forEach(w => { %>
+          <label class="worker-card">
+            <input type="radio" name="worker_id" value="<%= w.id %>" required>
+            <div class="worker-card-inner">
+              <div class="worker-avatar"><%= w.name.charAt(0) %></div>
+              <div class="worker-card-info">
+                <div class="worker-card-name"><%= w.name %></div>
+                <div class="worker-card-id"><%= w.id %> · <%= w.shift %> Shift</div>
+              </div>
+              <div class="worker-card-check">✓</div>
+            </div>
+          </label>
+          <% }) %>
+        </div>
+
+        <!-- PIN entry -->
+        <div class="pin-field">
+          <label class="pin-label">Enter PIN</label>
+          <input type="password" name="pin" class="pin-input" placeholder="••••"
+            maxlength="6" inputmode="numeric" autocomplete="off" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg">Login →</button>
+      </form>
+
+      <a href="/admin/login" class="auth-switch-link">Admin Panel →</a>
+    </div>
+  </div>
+
+</div>
+<%- include('../partials/footer') %>

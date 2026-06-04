@@ -1,0 +1,20 @@
+<nav class="navbar">
+  <div class="navbar-left">
+    <a href="/worker" class="navbar-brand">🏭 <span>Foundry</span></a>
+    <div class="navbar-links">
+      <a href="/worker"            class="navbar-link <%= page==='home'      ? 'active':'' %>"><span>🔩</span> Parts</a>
+      <a href="/worker/sessions"   class="navbar-link <%= page==='sessions'  ? 'active':'' %>"><span>📋</span> My Sessions</a>
+      <a href="/worker/inventory"  class="navbar-link <%= page==='inventory' ? 'active':'' %>"><span>📦</span> Inventory</a>
+    </div>
+  </div>
+  <div class="navbar-right">
+    <button class="lang-btn" id="langToggle" onclick="toggleLang()">मराठी</button>
+    <div class="navbar-worker">
+      <div class="navbar-worker-avatar"><%= workerName ? workerName.charAt(0) : 'W' %></div>
+      <div class="navbar-worker-info">
+        <div class="navbar-worker-name"><%= workerName || 'Worker' %></div>
+        <a href="/logout" class="navbar-worker-logout">Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>

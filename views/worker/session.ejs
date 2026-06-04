@@ -1,0 +1,99 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar', { page: 'session', workerName: typeof workerName !== 'undefined' ? workerName : '' }) %>
+
+<input type="hidden" id="sessionId" value="<%= session.id %>">
+
+<div id="offlineIndicator" class="offline-indicator" style="display:none">
+  <span>📵</span> You are offline — progress will sync when reconnected
+</div>
+
+<% if (session.status === 'completed') { %>
+<div class="page center-page">
+  <div class="complete-card">
+    <div class="complete-icon">✅</div>
+    <h1 data-i18n="job_complete">Job Complete!</h1>
+    <p><%= product.name %></p>
+    <p class="complete-sub" data-i18n="all_stages_done">All stages done. Great work!</p>
+    <a href="/worker" class="btn btn-primary btn-full btn-lg" data-i18n="btn_new_part">Start New Part</a>
+  </div>
+</div>
+
+<% } else if (currentStage) { %>
+
+<div class="progress-strip">
+  <div class="progress-fill" style="width:<%= Math.round(((session.current_stage-1)/stages.length)*100) %>%"></div>
+</div>
+<div class="progress-label">
+  <span data-i18n="step_label">Step</span> <%= session.current_stage %>
+  <span data-i18n="step_of">of</span> <%= stages.length %>
+</div>
+
+<div class="page session-page">
+
+  <div class="stage-hero-card">
+    <div class="stage-hero-icon"><%= currentStage.icon %></div>
+    <h2 class="stage-hero-title" data-stage-name="<%= currentStage.stage_name %>"><%= currentStage.stage_name %></h2>
+    <p class="stage-hero-instruction" data-stage-instruction="<%= currentStage.instruction %>"><%= currentStage.instruction %></p>
+
+    <% if (currentStage.min_temp_c || currentStage.max_temp_c) { %>
+    <div class="temp-block">
+      <div class="temp-block-label" data-i18n="temp_target">🌡️ Temperature Target</div>
+      <div class="temp-block-values">
+        <% if (currentStage.min_temp_c) { %><span class="temp-val temp-min"><%= currentStage.min_temp_c %>°C <small>MIN</small></span><% } %>
+        <% if (currentStage.max_temp_c) { %><span class="temp-val temp-max"><%= currentStage.max_temp_c %>°C <small>MAX</small></span><% } %>
+      </div>
+      <div class="temp-warn" id="tempAlert">
+        <span class="pulse-dot"></span>
+        <span data-i18n="temp_check">Check temperature before proceeding</span>
+      </div>
+    </div>
+    <% } %>
+  </div>
+
+  <% if (currentStage.duration_min) { %>
+  <div class="timer-card" id="timerCard" data-duration="<%= currentStage.duration_min * 60 %>">
+    <div class="timer-icon">⏱️</div>
+    <div class="timer-label" data-i18n="wait_timer">Wait for timer before proceeding</div>
+    <div class="timer-display" id="timerDisplay">--:--</div>
+    <div class="timer-bar-wrap"><div class="timer-bar" id="timerBar"></div></div>
+  </div>
+  <% } %>
+
+  <div class="step-dots">
+    <% stages.forEach((s, i) => { %>
+    <div class="dot <%= completedIds.includes(s.id) ? 'dot-done' : (i+1===session.current_stage ? 'dot-active' : '') %>">
+      <%= completedIds.includes(s.id) ? '✓' : (i+1) %>
+    </div>
+    <% }) %>
+  </div>
+
+  <form action="/worker/session/complete-stage" method="POST" class="confirm-form">
+    <input type="hidden" name="session_id" value="<%= session.id %>">
+    <input type="hidden" name="stage_id" value="<%= currentStage.id %>">
+
+    <% if (session.current_stage === stages.length) { %>
+    <div class="weight-inputs">
+      <div class="weight-field">
+        <label class="weight-label" data-i18n="finished_weight">Finished Weight (kg)</label>
+        <input type="number" name="finished_weight" class="weight-input" step="0.1" min="0" placeholder="e.g. 48.5" required>
+      </div>
+      <div class="weight-field">
+        <label class="weight-label" data-i18n="scrap_weight">Scrap Weight (kg)</label>
+        <input type="number" name="scrap_weight" class="weight-input" step="0.1" min="0" placeholder="e.g. 3.2" required>
+      </div>
+    </div>
+    <% } %>
+
+    <button type="submit" class="btn btn-confirm btn-full btn-lg" id="doneBtn"
+      <% if (currentStage.duration_min) { %>disabled<% } %>>
+      ✅ <span data-stage-name="<%= currentStage.stage_name %>"><%= currentStage.stage_name %></span>
+      — <span data-i18n="btn_done_suffix">Done</span>
+    </button>
+    <% if (currentStage.duration_min) { %>
+    <p class="timer-hint" id="timerHint" data-i18n="timer_hint">Button unlocks when timer ends</p>
+    <% } %>
+  </form>
+
+</div>
+<% } %>
+<%- include('../partials/footer') %>

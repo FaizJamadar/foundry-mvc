@@ -11,7 +11,9 @@ db.defaults({
   inventory: [],
   work_sessions: [],
   stage_completions: [],
-  _seq: { products: 0, process_stages: 0, inventory: 0, work_sessions: 0, stage_completions: 0 }
+  workers: [],
+  alerts: [],
+  _seq: { products: 0, process_stages: 0, inventory: 0, work_sessions: 0, stage_completions: 0, workers: 0, alerts: 0 }
 }).write();
 
 // Auto-increment helper

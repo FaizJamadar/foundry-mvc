@@ -56,9 +56,18 @@ const inventory = [
 
 // Clear all data
 db.set('products', []).set('process_stages', []).set('inventory', [])
-  .set('work_sessions', []).set('stage_completions', [])
-  .set('_seq', { products: 0, process_stages: 0, inventory: 0, work_sessions: 0, stage_completions: 0 })
+  .set('work_sessions', []).set('stage_completions', []).set('workers', [])
+  .set('_seq', { products: 0, process_stages: 0, inventory: 0, work_sessions: 0, stage_completions: 0, workers: 0 })
   .write();
+
+// Seed workers
+const workers = [
+  { id: 'W-001', name: 'Raju Patil',  pin: '1111', shift: 'Morning' },
+  { id: 'W-002', name: 'Suresh Mane', pin: '2222', shift: 'Morning' },
+];
+for (const w of workers) {
+  db.get('workers').push({ ...w, created_at: new Date().toISOString() }).write();
+}
 
 for (const p of products) {
   const id = nextId('products');
@@ -75,4 +84,4 @@ for (const inv of inventory) {
   db.get('inventory').push({ id, ...inv, updated_at: new Date().toISOString() }).write();
 }
 
-console.log(`✅ Seeded ${products.length} products and ${inventory.length} inventory items.`);
+console.log(`✅ Seeded ${products.length} products, ${inventory.length} inventory items, ${workers.length} workers.`);

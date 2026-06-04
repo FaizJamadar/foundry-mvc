@@ -1,0 +1,68 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/sidebar', { page: page }) %>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <div class="admin-page-title">📋 Sessions</div>
+        <div class="admin-page-sub">All worker casting sessions</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card stat-green">
+        <div class="stat-icon">🔄</div>
+        <div class="stat-num"><%= sessions.filter(s=>s.status==='in_progress').length %></div>
+        <div class="stat-label">Active Now</div>
+      </div>
+      <div class="stat-card stat-purple">
+        <div class="stat-icon">✅</div>
+        <div class="stat-num"><%= sessions.filter(s=>s.status==='completed').length %></div>
+        <div class="stat-label">Completed</div>
+      </div>
+      <div class="stat-card stat-blue">
+        <div class="stat-icon">📋</div>
+        <div class="stat-num"><%= sessions.length %></div>
+        <div class="stat-label">Total Sessions</div>
+      </div>
+    </div>
+
+    <div class="admin-card admin-card-full">
+      <div class="admin-card-header">
+        <div class="admin-card-title">All Sessions</div>
+        <span class="card-badge"><%= sessions.length %> records</span>
+      </div>
+      <div class="sessions-table-wrap">
+        <table class="sessions-table">
+          <thead>
+            <tr><th>Part</th><th>Metal</th><th>Worker</th><th>Progress</th><th>Started</th><th>Completed</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <% sessions.forEach(s => { %>
+            <% const pct = Math.round(((s.current_stage-1)/s.totalStages)*100); %>
+            <tr>
+              <td><div class="td-part-name"><%= s.product ? s.product.name : '—' %></div></td>
+              <td><span class="metal-tag"><%= s.product ? s.product.metal_type : '—' %></span></td>
+              <td>
+                <div class="td-worker-name"><%= s.worker_name || '—' %></div>
+                <div class="td-worker-id"><%= s.worker_id %></div>
+              </td>
+              <td>
+                <div class="progress-cell">
+                  <div class="mini-progress-wrap"><div class="mini-progress" style="width:<%= pct %>%"></div></div>
+                  <span class="mini-progress-label"><%= s.current_stage-1 %>/<%= s.totalStages %></span>
+                </div>
+              </td>
+              <td class="td-time"><%= new Date(s.started_at).toLocaleDateString() %> <%= new Date(s.started_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) %></td>
+              <td class="td-time"><%= s.completed_at ? new Date(s.completed_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : '—' %></td>
+              <td><span class="status-pill status-<%= s.status %>"><%= s.status==='completed'?'✅ Done':'🔄 Active' %></span></td>
+            </tr>
+            <% }) %>
+            <% if (!sessions.length) { %><tr><td colspan="7" class="empty-row">No sessions yet</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/footer') %>

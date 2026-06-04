@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/sidebar', { page: page }) %>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <div class="admin-page-title">📷 QR Codes</div>
+        <div class="admin-page-sub">Print and attach to part bins or molds</div>
+      </div>
+      <button onclick="window.print()" class="btn btn-admin btn-sm">🖨️ Print All</button>
+    </div>
+    <div class="admin-card admin-card-full">
+      <div class="qr-grid">
+        <% qrCodes.forEach(p => { %>
+        <div class="qr-card">
+          <img src="<%= p.qrDataUrl %>" alt="<%= p.qr_code %>">
+          <div class="qr-card-name"><%= p.name %></div>
+          <div class="qr-card-code"><%= p.qr_code %></div>
+          <div class="qr-card-meta"><%= p.metal_type %></div>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/footer') %>

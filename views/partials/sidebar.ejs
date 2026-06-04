@@ -1,0 +1,28 @@
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <span class="sidebar-logo">⚙️</span>
+    <div>
+      <div class="sidebar-title">Admin Panel</div>
+      <div class="sidebar-sub">Foundry Management</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Overview</div>
+    <a href="/admin"           class="sidebar-link <%= page==='dashboard' ? 'active':'' %>"><span>📊</span> Dashboard</a>
+    <a href="/admin/reports"   class="sidebar-link <%= page==='reports'   ? 'active':'' %>"><span>📈</span> Reports</a>
+    <a href="/admin/alerts"    class="sidebar-link <%= page==='alerts'    ? 'active':'' %>">
+      <span>🚨</span> Alerts
+      <% const unresolvedCount = typeof unresolvedAlerts !== 'undefined' ? unresolvedAlerts.length : 0; %>
+      <% if (unresolvedCount > 0) { %><span class="sidebar-badge"><%= unresolvedCount %></span><% } %>
+    </a>
+
+    <a href="/admin/sustainability" class="sidebar-link <%= page==='sustainability' ? 'active':'' %>"><span>🌿</span> Sustainability</a>
+
+    <div class="sidebar-section-label">Operations</div>
+    <a href="/admin/sessions"  class="sidebar-link <%= page==='sessions'  ? 'active':'' %>"><span>📋</span> Sessions</a>
+    <a href="/admin/inventory" class="sidebar-link <%= page==='inventory' ? 'active':'' %>"><span>📦</span> Inventory</a>
+    <a href="/admin/parts"     class="sidebar-link <%= page==='parts'     ? 'active':'' %>"><span>🔩</span> Parts</a>
+    <a href="/admin/qrcodes"   class="sidebar-link <%= page==='qrcodes'   ? 'active':'' %>"><span>📷</span> QR Codes</a>
+  </nav>
+  <a href="/admin/logout" class="sidebar-logout">← Logout</a>
+</aside>

@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<div class="auth-page">
+
+  <!-- Left branding panel -->
+  <div class="auth-brand auth-brand-admin">
+    <div class="auth-brand-inner">
+      <div class="auth-brand-logo">⚙️</div>
+      <h1 class="auth-brand-title">Admin Panel</h1>
+      <p class="auth-brand-sub">Foundry management and operations oversight</p>
+      <div class="auth-brand-features">
+        <div class="auth-feature">📊 Live session tracking</div>
+        <div class="auth-feature">📦 Inventory management</div>
+        <div class="auth-feature">📷 QR code generation</div>
+        <div class="auth-feature">🔩 Parts overview</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="auth-form-panel">
+    <div class="auth-form-inner">
+      <h2 class="auth-form-title">Admin Login</h2>
+      <p class="auth-form-sub">Enter your admin PIN to continue</p>
+
+      <% if (typeof error !== 'undefined') { %>
+      <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form action="/admin/login" method="POST" class="auth-form">
+        <div class="pin-field">
+          <label class="pin-label">Admin PIN</label>
+          <input type="password" name="pin" class="pin-input" placeholder="••••"
+            maxlength="6" inputmode="numeric" autofocus autocomplete="off" required>
+        </div>
+        <button type="submit" class="btn btn-admin btn-full btn-lg">Login as Admin →</button>
+      </form>
+
+      <a href="/login" class="auth-switch-link">← Worker Login</a>
+    </div>
+  </div>
+
+</div>
+<%- include('../partials/footer') %>

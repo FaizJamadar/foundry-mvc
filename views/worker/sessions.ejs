@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar', { page: 'sessions', workerName: workerName }) %>
+
+<div class="page">
+  <div class="page-hero">
+    <h1>📋 My Sessions</h1>
+    <p>Your casting work history</p>
+  </div>
+
+  <% if (sessions.length === 0) { %>
+  <div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <div class="empty-title">No sessions yet</div>
+    <div class="empty-sub">Start a work session from the Parts page</div>
+    <a href="/worker" class="btn btn-primary">Go to Parts</a>
+  </div>
+  <% } else { %>
+  <div class="session-history-list">
+    <% sessions.forEach(s => { %>
+    <% const pct = Math.round(((s.current_stage-1)/s.totalStages)*100); %>
+    <div class="session-history-card <%= s.status === 'completed' ? 'sh-done' : 'sh-active' %>">
+      <div class="sh-icon"><%= s.product ? (s.product.metal_type.includes('Iron') ? '🔩' : s.product.metal_type.includes('Aluminum') ? '⚙️' : '🔧') : '❓' %></div>
+      <div class="sh-info">
+        <div class="sh-name"><%= s.product ? s.product.name : 'Unknown Part' %></div>
+        <div class="sh-meta">
+          <span><%= s.product ? s.product.metal_type : '' %></span>
+          <span>·</span>
+          <span><%= new Date(s.started_at).toLocaleDateString() %> <%= new Date(s.started_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) %></span>
+        </div>
+        <div class="sh-progress-wrap">
+          <div class="sh-progress-bar" style="width:<%= pct %>%"></div>
+        </div>
+        <div class="sh-progress-label"><%= s.current_stage-1 %>/<%= s.totalStages %> stages</div>
+      </div>
+      <div class="sh-status">
+        <span class="status-pill status-<%= s.status %>"><%= s.status === 'completed' ? '✅ Done' : '🔄 Active' %></span>
+        <% if (s.status === 'in_progress') { %>
+        <a href="/worker/session/<%= s.id %>" class="btn btn-sm btn-primary sh-resume">Resume</a>
+        <% } %>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

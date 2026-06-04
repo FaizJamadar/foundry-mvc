@@ -1,0 +1,155 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/sidebar', { page: page, unresolvedAlerts: unresolvedAlerts }) %>
+  <main class="admin-main">
+
+    <div class="admin-topbar">
+      <div>
+        <div class="admin-page-title">Dashboard</div>
+        <div class="admin-page-sub">Overview of factory operations</div>
+      </div>
+      <a href="/admin/qrcodes" class="btn btn-admin btn-sm">Print QR Codes</a>
+    </div>
+
+    <% if (unresolvedAlerts.length > 0 || inactiveSessions.length > 0) { %>
+    <div class="dashboard-alert-banner">
+      <% if (inactiveSessions.length > 0) { %>
+      <a href="/admin/sessions" class="dash-alert-item dash-alert-red">
+        <span>🚨</span>
+        <span><strong><%= inactiveSessions.length %> session(s) inactive &gt;5 min</strong> — Safety check required</span>
+      </a>
+      <% } %>
+      <% if (unresolvedAlerts.length > 0) { %>
+      <a href="/admin/alerts" class="dash-alert-item dash-alert-amber">
+        <span>⚠️</span>
+        <span><strong><%= unresolvedAlerts.length %> unresolved alert(s)</strong> — Click to review</span>
+      </a>
+      <% } %>
+    </div>
+    <% } %>
+
+    <div class="stats-row">
+      <div class="stat-card stat-blue">
+        <div class="stat-icon">🔩</div>
+        <div class="stat-num"><%= products.length %></div>
+        <div class="stat-label">Total Parts</div>
+      </div>
+      <div class="stat-card stat-green">
+        <div class="stat-icon">🔄</div>
+        <div class="stat-num"><%= sessions.filter(s=>s.status==='in_progress').length %></div>
+        <div class="stat-label">Active Sessions</div>
+      </div>
+      <div class="stat-card stat-purple">
+        <div class="stat-icon">✅</div>
+        <div class="stat-num"><%= sessions.filter(s=>s.status==='completed').length %></div>
+        <div class="stat-label">Completed</div>
+      </div>
+      <div class="stat-card <%= lowStock.length > 0 ? 'stat-red' : 'stat-gray' %>">
+        <div class="stat-icon"><%= lowStock.length > 0 ? '⚠️' : '📦' %></div>
+        <div class="stat-num"><%= lowStock.length %></div>
+        <div class="stat-label">Low Stock Alerts</div>
+      </div>
+    </div>
+
+    <div class="admin-mid-grid">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="admin-card-title">📋 Recent Sessions</div>
+          <a href="/admin/sessions" class="card-link">View all →</a>
+        </div>
+        <div class="sessions-table-wrap">
+          <table class="sessions-table">
+            <thead>
+              <tr><th>Part</th><th>Worker</th><th>Progress</th><th>Started</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <% sessions.forEach(s => { %>
+              <% const pct = Math.round(((s.current_stage-1)/s.totalStages)*100); %>
+              <% const isInactive = inactiveSessions.some(i => i.id === s.id); %>
+              <tr class="<%= isInactive ? 'row-inactive' : '' %>">
+                <td>
+                  <div class="td-part-name"><%= s.product ? s.product.name : '—' %></div>
+                  <div class="td-part-meta"><%= s.product ? s.product.metal_type : '' %></div>
+                </td>
+                <td>
+                  <div class="td-worker-name"><%= s.worker_name || '—' %></div>
+                  <div class="td-worker-id"><%= s.worker_id %></div>
+                </td>
+                <td>
+                  <div class="progress-cell">
+                    <div class="mini-progress-wrap"><div class="mini-progress" style="width:<%= pct %>%"></div></div>
+                    <span class="mini-progress-label"><%= s.current_stage-1 %>/<%= s.totalStages %></span>
+                  </div>
+                </td>
+                <td class="td-time"><%= new Date(s.started_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) %></td>
+                <td>
+                  <% if (isInactive) { %>
+                  <span class="status-pill status-inactive">🚨 Inactive</span>
+                  <% } else { %>
+                  <span class="status-pill status-<%= s.status %>"><%= s.status==='completed'?'✅ Done':'🔄 Active' %></span>
+                  <% } %>
+                  <% if (s.yield_pct != null && s.yield_pct >= 90) { %>
+                  <span class="leaf-badge" title="<%= s.yield_pct %>% material yield">🍃 <%= s.yield_pct %>%</span>
+                  <% } %>
+                </td>
+              </tr>
+              <% }) %>
+              <% if (!sessions.length) { %><tr><td colspan="5" class="empty-row">No sessions yet</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="admin-card-title">📦 Inventory</div>
+          <a href="/admin/inventory" class="card-link">Manage →</a>
+        </div>
+        <% if (lowStock.length > 0) { %>
+        <div class="alert alert-warn">⚠️ <%= lowStock.length %> item(s) need reordering</div>
+        <% } %>
+        <div class="inv-list">
+          <% inventory.forEach(item => { %>
+          <% const pct = Math.min((item.quantity_tons/(item.min_threshold_tons*3))*100,100); %>
+          <% const isLow = item.quantity_tons <= item.min_threshold_tons; %>
+          <div class="inv-row <%= isLow?'inv-row-low':'' %>">
+            <div class="inv-row-top">
+              <span class="inv-row-name"><%= item.material_name %></span>
+              <span class="inv-row-qty <%= isLow?'text-red':'text-green' %>"><%= item.quantity_tons.toFixed(1) %>t</span>
+            </div>
+            <div class="inv-bar-wrap"><div class="inv-bar <%= isLow?'inv-bar-red':'inv-bar-green' %>" style="width:<%= pct %>%"></div></div>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-card admin-card-full">
+      <div class="admin-card-header">
+        <div class="admin-card-title">🔩 All Parts</div>
+        <a href="/admin/parts" class="card-link">View all →</a>
+      </div>
+      <div class="sessions-table-wrap">
+        <table class="sessions-table">
+          <thead>
+            <tr><th>QR Code</th><th>Part Name</th><th>Metal</th><th>Weight</th><th>Dimensions</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <% products.forEach(p => { %>
+            <tr>
+              <td class="mono"><%= p.qr_code %></td>
+              <td><div class="td-part-name"><%= p.name %></div></td>
+              <td><span class="metal-tag"><%= p.metal_type %></span></td>
+              <td><%= p.weight_kg %> kg</td>
+              <td class="mono"><%= p.dimensions %></td>
+              <td><a href="/admin/qrcodes" class="btn btn-sm btn-ghost">QR</a></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+<%- include('../partials/footer') %>

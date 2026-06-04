@@ -1,0 +1,204 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/sidebar', { page: page }) %>
+  <main class="admin-main">
+
+    <div class="admin-topbar">
+      <div>
+        <div class="admin-page-title"><%= product ? '✏️ Edit Part' : '+ Add New Part' %></div>
+        <div class="admin-page-sub"><%= product ? 'Update part details and process stages' : 'Define a new casting part and its process stages' %></div>
+      </div>
+      <a href="/admin/parts" class="btn btn-ghost btn-sm">← Back to Parts</a>
+    </div>
+
+    <% if (error) { %>
+    <div class="alert alert-error" style="margin-bottom:20px"><%= error %></div>
+    <% } %>
+
+    <form action="<%= product ? '/admin/parts/'+product.id+'/edit' : '/admin/parts/new' %>" method="POST" id="partForm">
+
+      <!-- Part Details -->
+      <div class="admin-card" style="margin-bottom:20px">
+        <div class="admin-card-header">
+          <div class="admin-card-title">Part Details</div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label">Part Name *</label>
+            <input type="text" name="name" class="form-input" placeholder="e.g. Engine Block A"
+              value="<%= product ? product.name : '' %>" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label">QR Code / Part ID *</label>
+            <input type="text" name="qr_code" class="form-input" placeholder="e.g. PART-006"
+              value="<%= product ? product.qr_code : '' %>" <%= product ? 'readonly' : 'required' %>>
+            <% if (product) { %><div class="form-hint">QR code cannot be changed after creation</div><% } %>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Metal Type *</label>
+            <select name="metal_type" class="form-input" required>
+              <% const metals = ['Gray Iron','Ductile Iron','Aluminum Alloy','Bronze','Steel','Brass']; %>
+              <% metals.forEach(m => { %>
+              <option value="<%= m %>" <%= product && product.metal_type===m ? 'selected':'' %>><%= m %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Weight (kg) *</label>
+            <input type="number" name="weight_kg" class="form-input" placeholder="e.g. 12.5"
+              step="0.1" min="0" value="<%= product ? product.weight_kg : '' %>" required>
+          </div>
+          <div class="form-field form-field-full">
+            <label class="form-label">Dimensions</label>
+            <input type="text" name="dimensions" class="form-input" placeholder="e.g. 300x200x150mm"
+              value="<%= product ? product.dimensions : '' %>">
+          </div>
+        </div>
+      </div>
+
+      <!-- Process Stages -->
+      <div class="admin-card" style="margin-bottom:20px">
+        <div class="admin-card-header">
+          <div class="admin-card-title">Process Stages</div>
+          <button type="button" class="btn btn-admin btn-sm" onclick="addStage()">+ Add Stage</button>
+        </div>
+        <div class="form-hint" style="margin-bottom:16px">Define each step of the casting process in order. Workers must complete each stage before proceeding.</div>
+
+        <div id="stagesList">
+          <% if (stages.length === 0) { %>
+          <!-- default empty stage -->
+          <div class="stage-form-row" data-index="0">
+            <%- stageRowHTML(0, {}) %>
+          </div>
+          <% } %>
+          <% stages.forEach((s, i) => { %>
+          <div class="stage-form-row" data-index="<%= i %>">
+            <%- stageRowHTML(i, s) %>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-admin btn-lg"><%= product ? '💾 Save Changes' : '✅ Create Part' %></button>
+        <a href="/admin/parts" class="btn btn-ghost btn-lg">Cancel</a>
+      </div>
+
+    </form>
+
+  </main>
+</div>
+
+<script>
+// Stage row template
+function stageRowTemplate(index) {
+  return `
+  <div class="stage-form-row" data-index="${index}">
+    <div class="stage-form-header">
+      <span class="stage-form-num">${index + 1}</span>
+      <span class="stage-form-title">Stage ${index + 1}</span>
+      <button type="button" class="btn btn-sm btn-danger" onclick="removeStage(this)">✕ Remove</button>
+    </div>
+    <div class="stage-form-grid">
+      <div class="form-field">
+        <label class="form-label">Stage Name *</label>
+        <input type="text" name="stages[stage_name]" class="form-input" placeholder="e.g. Melting" required>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Icon (emoji)</label>
+        <input type="text" name="stages[icon]" class="form-input" placeholder="🔥" maxlength="4" value="🔧">
+      </div>
+      <div class="form-field form-field-full">
+        <label class="form-label">Worker Instruction *</label>
+        <textarea name="stages[instruction]" class="form-input form-textarea" placeholder="What should the worker do at this stage?" required></textarea>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Min Temp (°C)</label>
+        <input type="number" name="stages[min_temp_c]" class="form-input" placeholder="Optional">
+      </div>
+      <div class="form-field">
+        <label class="form-label">Max Temp (°C)</label>
+        <input type="number" name="stages[max_temp_c]" class="form-input" placeholder="Optional">
+      </div>
+      <div class="form-field">
+        <label class="form-label">Duration (minutes)</label>
+        <input type="number" name="stages[duration_min]" class="form-input" placeholder="Optional" min="1">
+      </div>
+    </div>
+  </div>`;
+}
+
+function addStage() {
+  const list = document.getElementById('stagesList');
+  const index = list.querySelectorAll('.stage-form-row').length;
+  const div = document.createElement('div');
+  div.innerHTML = stageRowTemplate(index);
+  list.appendChild(div.firstElementChild);
+  renumberStages();
+}
+
+function removeStage(btn) {
+  const row = btn.closest('.stage-form-row');
+  if (document.querySelectorAll('.stage-form-row').length <= 1) {
+    alert('A part must have at least one stage.');
+    return;
+  }
+  row.remove();
+  renumberStages();
+}
+
+function renumberStages() {
+  document.querySelectorAll('.stage-form-row').forEach((row, i) => {
+    const num = row.querySelector('.stage-form-num');
+    const title = row.querySelector('.stage-form-title');
+    if (num) num.textContent = i + 1;
+    if (title) title.textContent = 'Stage ' + (i + 1);
+    row.setAttribute('data-index', i);
+  });
+}
+</script>
+
+<%
+function stageRowHTML(i, s) {
+  const name = s.stage_name || '';
+  const icon = s.icon || '🔧';
+  const instr = s.instruction || '';
+  const minT = s.min_temp_c != null ? s.min_temp_c : '';
+  const maxT = s.max_temp_c != null ? s.max_temp_c : '';
+  const dur  = s.duration_min != null ? s.duration_min : '';
+  return `
+  <div class="stage-form-header">
+    <span class="stage-form-num">${i+1}</span>
+    <span class="stage-form-title">Stage ${i+1}</span>
+    <button type="button" class="btn btn-sm btn-danger" onclick="removeStage(this)">✕ Remove</button>
+  </div>
+  <div class="stage-form-grid">
+    <div class="form-field">
+      <label class="form-label">Stage Name *</label>
+      <input type="text" name="stages[stage_name]" class="form-input" value="${name}" placeholder="e.g. Melting" required>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Icon (emoji)</label>
+      <input type="text" name="stages[icon]" class="form-input" value="${icon}" maxlength="4">
+    </div>
+    <div class="form-field form-field-full">
+      <label class="form-label">Worker Instruction *</label>
+      <textarea name="stages[instruction]" class="form-input form-textarea" placeholder="What should the worker do?" required>${instr}</textarea>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Min Temp (°C)</label>
+      <input type="number" name="stages[min_temp_c]" class="form-input" value="${minT}" placeholder="Optional">
+    </div>
+    <div class="form-field">
+      <label class="form-label">Max Temp (°C)</label>
+      <input type="number" name="stages[max_temp_c]" class="form-input" value="${maxT}" placeholder="Optional">
+    </div>
+    <div class="form-field">
+      <label class="form-label">Duration (minutes)</label>
+      <input type="number" name="stages[duration_min]" class="form-input" value="${dur}" placeholder="Optional" min="1">
+    </div>
+  </div>`;
+}
+%>
+
+<%- include('../partials/footer') %>

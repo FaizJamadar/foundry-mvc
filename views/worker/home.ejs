@@ -1,0 +1,130 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar', { page: 'home', workerName: workerName }) %>
+
+<div class="page worker-home">
+  <div class="page-hero">
+    <h1 data-i18n="home_title">Select a Part</h1>
+    <p data-i18n="home_subtitle">Scan QR code or tap a part to begin</p>
+  </div>
+
+  <!-- QR Scanner -->
+  <div id="scannerSection" class="scanner-section">
+    <div id="scannerBox" class="scanner-box" style="display:none">
+      <video id="scannerVideo" class="scanner-video" playsinline muted></video>
+      <canvas id="scannerCanvas" style="display:none"></canvas>
+      <div class="scanner-overlay">
+        <div class="scanner-frame"></div>
+        <div class="scanner-line"></div>
+      </div>
+      <div class="scanner-status" id="scannerStatus">Scanning…</div>
+      <button class="scanner-close" id="scannerClose">✕ Close</button>
+    </div>
+
+    <button id="openScannerBtn" class="btn btn-scanner btn-full">
+      <span>📷</span>
+      <span data-i18n="scan_banner">Scan QR Code</span>
+    </button>
+
+    <div id="scannerDenied" class="scanner-denied" style="display:none">
+      📵 Camera blocked — tap a part below or allow camera in browser settings
+    </div>
+  </div>
+
+  <div class="parts-list-label" data-i18n="or_select">— or select manually —</div>
+
+  <div class="parts-list">
+    <% products.forEach(p => { %>
+    <a href="/worker/product/<%= p.id %>" class="part-row">
+      <div class="part-row-icon">
+        <%= p.metal_type.includes('Iron') ? '🔩' : p.metal_type.includes('Aluminum') ? '⚙️' : '🔧' %>
+      </div>
+      <div class="part-row-info">
+        <div class="part-row-name"><%= p.name %></div>
+        <div class="part-row-meta"><%= p.metal_type %> &nbsp;·&nbsp; <%= p.weight_kg %> kg</div>
+      </div>
+      <div class="part-row-code"><%= p.qr_code %></div>
+      <div class="part-row-arrow">›</div>
+    </a>
+    <% }) %>
+  </div>
+</div>
+<script src="/js/jsqr.min.js"></script>
+<script>
+(function () {
+  const openBtn     = document.getElementById('openScannerBtn');
+  const scannerBox  = document.getElementById('scannerBox');
+  const closeBtn    = document.getElementById('scannerClose');
+  const video       = document.getElementById('scannerVideo');
+  const canvas      = document.getElementById('scannerCanvas');
+  const status      = document.getElementById('scannerStatus');
+  const denied      = document.getElementById('scannerDenied');
+  const ctx         = canvas.getContext('2d');
+  let stream        = null;
+  let rafId         = null;
+  let scanning      = true;
+
+  openBtn.addEventListener('click', startScanner);
+  closeBtn.addEventListener('click', stopScanner);
+
+  async function startScanner() {
+    // Check if getUserMedia is available (requires HTTPS or localhost)
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      denied.style.display = 'block';
+      return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+      });
+      video.srcObject = stream;
+      await video.play();
+      openBtn.style.display  = 'none';
+      scannerBox.style.display = 'block';
+      scanning = true;
+      requestAnimationFrame(tick);
+    } catch (err) {
+      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+        denied.style.display = 'block';
+      } else {
+        status.textContent = 'Camera error: ' + err.message;
+      }
+    }
+  }
+
+  function tick() {
+    if (!scanning) return;
+    if (video.readyState !== video.HAVE_ENOUGH_DATA) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    canvas.width  = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = jsQR(imageData.data, imageData.width, imageData.height, {
+      inversionAttempts: 'dontInvert'
+    });
+    if (code && code.data) {
+      scanning = false;
+      stopScanner();
+      // Extract just the qr_code slug from the URL embedded in the QR
+      // Handles both full URL (http://host/scan/SLUG) and plain slug
+      const match = code.data.match(/\/scan\/([^/?#]+)/);
+      const slug  = match ? match[1] : code.data.trim();
+      window.location.href = '/scan/' + encodeURIComponent(slug);
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function stopScanner() {
+    scanning = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    video.srcObject = null;
+    scannerBox.style.display = 'none';
+    openBtn.style.display    = 'block';
+  }
+})();
+</script>
+<%- include('../partials/footer') %>

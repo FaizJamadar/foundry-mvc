@@ -1,0 +1,60 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/sidebar', { page: page }) %>
+  <main class="admin-main">
+
+    <div class="admin-topbar">
+      <div>
+        <div class="admin-page-title">🔩 Parts</div>
+        <div class="admin-page-sub"><%= products.length %> casting parts configured</div>
+      </div>
+      <a href="/admin/parts/new" class="btn btn-admin">+ Add New Part</a>
+    </div>
+
+    <div class="parts-admin-grid">
+      <% products.forEach(p => { %>
+      <div class="admin-card parts-admin-card">
+
+        <div class="parts-admin-header">
+          <div class="parts-admin-icon">
+            <%= p.metal_type.includes('Iron') ? '🔩' : p.metal_type.includes('Aluminum') ? '⚙️' : '🔧' %>
+          </div>
+          <div style="flex:1">
+            <div class="parts-admin-name"><%= p.name %></div>
+            <div class="parts-admin-meta">
+              <span class="metal-tag"><%= p.metal_type %></span>
+              <span class="stage-tag"><%= p.stages.length %> stages</span>
+              <span class="badge"><%= p.weight_kg %> kg</span>
+              <span class="mono" style="font-size:.75rem;color:var(--gray-400)"><%= p.qr_code %></span>
+            </div>
+          </div>
+          <div class="parts-admin-actions">
+            <a href="/admin/parts/<%= p.id %>/edit" class="btn btn-sm btn-ghost">✏️ Edit</a>
+            <form action="/admin/parts/<%= p.id %>/delete" method="POST" style="display:inline"
+              onsubmit="return confirm('Delete <%= p.name %>? This cannot be undone.')">
+              <button type="submit" class="btn btn-sm btn-danger">🗑️</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="parts-stages-list">
+          <% p.stages.forEach((s,i) => { %>
+          <div class="parts-stage-row">
+            <span class="parts-stage-num"><%= i+1 %></span>
+            <span class="parts-stage-icon"><%= s.icon %></span>
+            <span class="parts-stage-name"><%= s.stage_name %></span>
+            <% if (s.duration_min) { %><span class="stage-tag">⏱ <%= s.duration_min %>m</span><% } %>
+            <% if (s.min_temp_c || s.max_temp_c) { %>
+            <span class="temp-pill">🌡️ <%= s.min_temp_c||'' %><%= s.min_temp_c&&s.max_temp_c?'–':'' %><%= s.max_temp_c||'' %>°C</span>
+            <% } %>
+          </div>
+          <% }) %>
+        </div>
+
+      </div>
+      <% }) %>
+    </div>
+
+  </main>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,83 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/sidebar', { page: page, unresolvedAlerts: alerts.filter(a=>!a.resolved) }) %>
+  <main class="admin-main">
+
+    <div class="admin-topbar">
+      <div>
+        <div class="admin-page-title">🚨 Alerts</div>
+        <div class="admin-page-sub">Safety and stock alerts requiring attention</div>
+      </div>
+      <div class="alert-summary">
+        <span class="alert-count-pill alert-count-red"><%= alerts.filter(a=>!a.resolved && a.type==='HIGH_TEMP').length %> High Temp</span>
+        <span class="alert-count-pill alert-count-amber"><%= alerts.filter(a=>!a.resolved && a.type==='LOW_STOCK').length %> Low Stock</span>
+      </div>
+    </div>
+
+    <% const unresolved = alerts.filter(a => !a.resolved); %>
+    <% const resolved   = alerts.filter(a =>  a.resolved); %>
+
+    <% if (unresolved.length === 0 && resolved.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">✅</div>
+      <div class="empty-title">No alerts</div>
+      <div class="empty-sub">All systems operating normally</div>
+    </div>
+    <% } %>
+
+    <% if (unresolved.length > 0) { %>
+    <div class="admin-card admin-card-full" style="margin-bottom:20px">
+      <div class="admin-card-header">
+        <div class="admin-card-title">⚠️ Active Alerts</div>
+        <span class="card-badge card-badge-red"><%= unresolved.length %> unresolved</span>
+      </div>
+      <div class="alerts-list">
+        <% unresolved.forEach(a => { %>
+        <div class="alert-row alert-row-<%= a.type === 'HIGH_TEMP' ? 'red' : 'amber' %>">
+          <div class="alert-row-icon"><%= a.type === 'HIGH_TEMP' ? '🌡️' : '📦' %></div>
+          <div class="alert-row-body">
+            <div class="alert-row-type"><%= a.type === 'HIGH_TEMP' ? 'High Temperature' : 'Low Stock' %></div>
+            <div class="alert-row-msg"><%= a.message %></div>
+            <div class="alert-row-meta">
+              <span>👷 <%= a.worker_name %> (<%= a.worker_id %>)</span>
+              <span>·</span>
+              <span><%= new Date(a.created_at).toLocaleDateString() %> <%= new Date(a.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) %></span>
+            </div>
+          </div>
+          <form action="/admin/alerts/<%= a.id %>/resolve" method="POST" style="flex-shrink:0">
+            <button type="submit" class="btn btn-sm btn-ghost">✓ Resolve</button>
+          </form>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+
+    <% if (resolved.length > 0) { %>
+    <div class="admin-card admin-card-full">
+      <div class="admin-card-header">
+        <div class="admin-card-title">✅ Resolved Alerts</div>
+        <span class="card-badge"><%= resolved.length %> resolved</span>
+      </div>
+      <div class="alerts-list">
+        <% resolved.forEach(a => { %>
+        <div class="alert-row alert-row-resolved">
+          <div class="alert-row-icon"><%= a.type === 'HIGH_TEMP' ? '🌡️' : '📦' %></div>
+          <div class="alert-row-body">
+            <div class="alert-row-type" style="color:var(--gray-400)"><%= a.type === 'HIGH_TEMP' ? 'High Temperature' : 'Low Stock' %> — Resolved</div>
+            <div class="alert-row-msg" style="color:var(--gray-400)"><%= a.message %></div>
+            <div class="alert-row-meta">
+              <span>👷 <%= a.worker_name %></span>
+              <span>·</span>
+              <span>Resolved <%= new Date(a.resolved_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) %></span>
+            </div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+
+  </main>
+</div>
+<%- include('../partials/footer') %>

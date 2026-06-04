@@ -1,0 +1,144 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/sidebar', { page: page }) %>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <div class="admin-page-title">🌿 Sustainability & Green Foundry</div>
+        <div class="admin-page-sub">Material yield, scrap recycling, and efficiency tracking</div>
+      </div>
+    </div>
+
+    <!-- Top Stats -->
+    <div class="stats-row">
+      <div class="stat-card stat-green">
+        <div class="stat-icon">♻️</div>
+        <div class="stat-num"><%= overallYield != null ? overallYield + '%' : '—' %></div>
+        <div class="stat-label">Overall Yield</div>
+      </div>
+      <div class="stat-card stat-blue">
+        <div class="stat-icon">⚖️</div>
+        <div class="stat-num"><%= totalFinished != null ? totalFinished.toFixed(1) : '—' %></div>
+        <div class="stat-label">Finished Weight (kg)</div>
+      </div>
+      <div class="stat-card stat-purple">
+        <div class="stat-icon">🗑️</div>
+        <div class="stat-num"><%= totalScrap != null ? totalScrap.toFixed(1) : '—' %></div>
+        <div class="stat-label">Total Scrap (kg)</div>
+      </div>
+      <div class="stat-card stat-green">
+        <div class="stat-icon">🌱</div>
+        <div class="stat-num"><%= recycledTons %> t</div>
+        <div class="stat-label">Recycled Back</div>
+      </div>
+    </div>
+
+    <% if (totalSessions === 0) { %>
+    <div class="admin-card">
+      <div class="empty-state">
+        <div class="empty-icon">🌿</div>
+        <div class="empty-title">No completed sessions with weight data yet</div>
+        <div class="empty-sub">Workers need to enter finished and scrap weights when completing a job.</div>
+      </div>
+    </div>
+    <% } else { %>
+
+    <div class="admin-mid-grid">
+
+      <!-- Per-Part Yield -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="admin-card-title">🔩 Yield by Part</div>
+        </div>
+        <div class="sessions-table-wrap">
+          <table class="sessions-table">
+            <thead>
+              <tr><th>Part</th><th>Metal</th><th>Runs</th><th>Avg Yield</th><th>Scrap (kg)</th></tr>
+            </thead>
+            <tbody>
+              <% partYield.forEach(p => { %>
+              <tr>
+                <td><div class="td-part-name"><%= p.name %></div></td>
+                <td><span class="metal-tag"><%= p.metal_type %></span></td>
+                <td><%= p.runs %></td>
+                <td>
+                  <% if (p.avg_yield != null) { %>
+                  <span class="yield-pill <%= p.avg_yield >= 90 ? 'yield-green' : p.avg_yield >= 75 ? 'yield-amber' : 'yield-red' %>">
+                    <%= p.avg_yield >= 90 ? '🍃 ' : '' %><%= p.avg_yield %>%
+                  </span>
+                  <% } else { %><span class="mono">—</span><% } %>
+                </td>
+                <td class="mono"><%= p.total_scrap_kg %> kg</td>
+              </tr>
+              <% }) %>
+              <% if (!partYield.length) { %><tr><td colspan="5" class="empty-row">No data yet</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Per-Worker Yield -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="admin-card-title">👷 Yield by Worker</div>
+        </div>
+        <div class="report-worker-list">
+          <% workerYield.forEach(w => { %>
+          <div class="report-worker-row">
+            <div class="report-worker-avatar"><%= w.name.charAt(0) %></div>
+            <div class="report-worker-info">
+              <div class="report-worker-name"><%= w.name %></div>
+              <div class="report-worker-id"><%= w.runs %> run(s)</div>
+            </div>
+            <div>
+              <% if (w.avg_yield != null) { %>
+              <span class="yield-pill <%= w.avg_yield >= 90 ? 'yield-green' : w.avg_yield >= 75 ? 'yield-amber' : 'yield-red' %>">
+                <%= w.avg_yield >= 90 ? '🍃 ' : '' %><%= w.avg_yield %>%
+              </span>
+              <% } else { %><span class="mono">—</span><% } %>
+            </div>
+          </div>
+          <% }) %>
+          <% if (!workerYield.length) { %><div class="empty-row">No worker data</div><% } %>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Top Sessions -->
+    <% if (topSessions.length > 0) { %>
+    <div class="admin-card admin-card-full">
+      <div class="admin-card-header">
+        <div class="admin-card-title">🏆 Top Sessions by Yield</div>
+        <span class="card-badge">Best <%= topSessions.length %></span>
+      </div>
+      <div class="sessions-table-wrap">
+        <table class="sessions-table">
+          <thead>
+            <tr><th>Part</th><th>Worker</th><th>Finished (kg)</th><th>Scrap (kg)</th><th>Yield</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            <% topSessions.forEach(s => { %>
+            <tr>
+              <td><div class="td-part-name"><%= s.product ? s.product.name : '—' %></div></td>
+              <td><div class="td-worker-name"><%= s.worker_name || '—' %></div></td>
+              <td class="mono"><%= s.finished_weight != null ? s.finished_weight.toFixed(1) : '—' %></td>
+              <td class="mono"><%= s.scrap_weight != null ? s.scrap_weight.toFixed(1) : '—' %></td>
+              <td>
+                <span class="yield-pill <%= s.yield_pct >= 90 ? 'yield-green' : s.yield_pct >= 75 ? 'yield-amber' : 'yield-red' %>">
+                  <%= s.yield_pct >= 90 ? '🍃 ' : '' %><%= s.yield_pct %>%
+                </span>
+              </td>
+              <td class="td-time"><%= new Date(s.completed_at).toLocaleDateString() %></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <% } %>
+
+    <% } %>
+  </main>
+</div>
+<%- include('../partials/footer') %>

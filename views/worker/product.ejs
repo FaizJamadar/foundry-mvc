@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar', { page: 'product', workerName: typeof workerName !== 'undefined' ? workerName : '' }) %>
+
+<div class="page">
+  <div class="product-header">
+    <a href="/worker" class="back-link">← Parts</a>
+    <h1><%= product.name %></h1>
+    <div class="badge-row">
+      <span class="badge badge-orange"><%= product.metal_type %></span>
+      <span class="badge"><%= product.weight_kg %> kg</span>
+      <span class="badge"><%= product.dimensions %></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span data-i18n="process_stages">Process Stages</span>
+      <span class="stage-count-badge"><%= stages.length %> <span data-i18n="steps">steps</span></span>
+    </div>
+    <div class="stage-overview-list">
+      <% stages.forEach((s, i) => { %>
+      <div class="stage-overview-row">
+        <div class="stage-num-circle"><%= i + 1 %></div>
+        <div class="stage-overview-icon"><%= s.icon %></div>
+        <div class="stage-overview-name" data-stage-name="<%= s.stage_name %>"><%= s.stage_name %></div>
+        <% if (s.duration_min) { %><div class="stage-overview-time">⏱ <%= s.duration_min %>m</div><% } %>
+        <% if (s.min_temp_c || s.max_temp_c) { %>
+        <div class="temp-pill">🌡️ <%= s.min_temp_c || '' %><%= (s.min_temp_c && s.max_temp_c) ? '–' : '' %><%= s.max_temp_c || '' %>°C</div>
+        <% } %>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="action-stack">
+    <a href="/scan/<%= product.qr_code %>" class="btn btn-primary btn-full btn-lg" data-i18n="btn_start">▶ Start Work Session</a>
+    <a href="/worker" class="btn btn-ghost btn-full" data-i18n="back">← Back</a>
+  </div>
+</div>
+<%- include('../partials/footer') %>

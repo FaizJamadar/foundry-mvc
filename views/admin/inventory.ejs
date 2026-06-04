@@ -1,0 +1,60 @@
+<%- include('../partials/header') %>
+<div class="admin-layout">
+  <%- include('../partials/sidebar', { page: page }) %>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <div class="admin-page-title">📦 Inventory</div>
+        <div class="admin-page-sub">Raw material stock management</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card stat-blue">
+        <div class="stat-icon">📦</div>
+        <div class="stat-num"><%= inventory.length %></div>
+        <div class="stat-label">Materials Tracked</div>
+      </div>
+      <div class="stat-card <%= lowStock.length > 0 ? 'stat-red' : 'stat-green' %>">
+        <div class="stat-icon"><%= lowStock.length > 0 ? '⚠️' : '✅' %></div>
+        <div class="stat-num"><%= lowStock.length %></div>
+        <div class="stat-label">Low Stock Items</div>
+      </div>
+      <div class="stat-card stat-gray">
+        <div class="stat-icon">⚖️</div>
+        <div class="stat-num"><%= inventory.reduce((a,i)=>a+i.quantity_tons,0).toFixed(1) %></div>
+        <div class="stat-label">Total Tons in Stock</div>
+      </div>
+    </div>
+
+    <% if (lowStock.length > 0) { %>
+    <div class="alert alert-warn" style="margin-bottom:20px">⚠️ <strong><%= lowStock.length %> material(s) need reordering:</strong> <%= lowStock.map(i=>i.material_name).join(', ') %></div>
+    <% } %>
+
+    <div class="inv-full-grid">
+      <% inventory.forEach(item => { %>
+      <% const pct = Math.min((item.quantity_tons/(item.min_threshold_tons*3))*100,100); %>
+      <% const isLow = item.quantity_tons <= item.min_threshold_tons; %>
+      <div class="admin-card inv-full-card <%= isLow ? 'inv-card-low' : '' %>">
+        <div class="inv-full-top">
+          <div>
+            <div class="inv-full-name"><%= item.material_name %></div>
+            <div class="inv-full-meta">Min threshold: <%= item.min_threshold_tons %> tons</div>
+          </div>
+          <div class="inv-full-qty <%= isLow?'text-red':'text-green' %>">
+            <%= item.quantity_tons.toFixed(1) %><span>t</span>
+          </div>
+        </div>
+        <div class="inv-bar-wrap" style="margin:12px 0 6px"><div class="inv-bar <%= isLow?'inv-bar-red':'inv-bar-green' %>" style="width:<%= pct %>%"></div></div>
+        <div class="inv-full-status"><%= isLow ? '🔴 Reorder needed' : '🟢 Sufficient' %></div>
+        <form action="/admin/inventory/update" method="POST" class="inv-update-form" style="margin-top:12px">
+          <input type="hidden" name="id" value="<%= item.id %>">
+          <input type="number" name="quantity_tons" value="<%= item.quantity_tons %>" step="0.1" min="0" class="inv-input" style="max-width:120px">
+          <button type="submit" class="btn btn-sm btn-admin">Update Stock</button>
+        </form>
+      </div>
+      <% }) %>
+    </div>
+  </main>
+</div>
+<%- include('../partials/footer') %>

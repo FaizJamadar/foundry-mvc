@@ -1,0 +1,164 @@
+================================================================
+ 🏭 FOUNDRY MVC — COMPLETE PROJECT OVERVIEW
+================================================================
+
+GITHUB: https://github.com/FaizJamadar/foundry-mvc
+
+----------------------------------------------------------------
+ TECH STACK
+----------------------------------------------------------------
+Runtime       : Node.js v22
+Framework     : Express.js
+Templating    : EJS
+Database      : lowdb (JSON file — db/foundry.db.json)
+Auth          : express-session (PIN-based)
+Frontend      : Vanilla JS + CSS (no framework)
+QR Generation : qrcode npm package
+Voice         : Web Speech API (browser built-in)
+
+----------------------------------------------------------------
+ ARCHITECTURE — MVC
+----------------------------------------------------------------
+server.js                  Express entry point, session setup
+routes/index.js            All URL routes (worker + admin)
+middleware/auth.js         requireWorker / requireAdmin guards
+
+models/
+  Product.js               Parts + process stages CRUD
+  WorkSession.js           Session tracking per worker
+  Inventory.js             Raw material stock
+  Worker.js                Worker accounts
+
+controllers/
+  productController.js     Worker-facing logic
+  adminController.js       Admin-facing logic
+
+views/
+  partials/                header, footer, navbar, sidebar
+  worker/                  Worker UI pages
+  admin/                   Admin UI pages
+
+public/
+  css/style.css            All styles
+  js/app.js                Timer, voice, i18n engine
+  js/translations.js       English + Marathi strings
+
+----------------------------------------------------------------
+ DATABASE COLLECTIONS (lowdb JSON)
+----------------------------------------------------------------
+products          Part name, metal type, weight, dimensions, QR
+process_stages    Stage name, instruction, icon, temps, duration
+inventory         Material name, quantity (tons), min threshold
+workers           Worker ID, name, PIN, shift
+work_sessions     Worker + part + current stage + status
+stage_completions Log of each stage checked off per session
+
+----------------------------------------------------------------
+ SEEDED SAMPLE DATA
+----------------------------------------------------------------
+PARTS (5):
+  PART-001  Engine Block A    Gray Iron       45.5 kg   6 stages
+  PART-002  Brake Drum B      Ductile Iron    12.3 kg   7 stages
+  PART-003  Pump Housing C    Aluminum Alloy   8.7 kg   6 stages
+  PART-004  Valve Body D      Bronze           5.2 kg   6 stages
+  PART-005  Flywheel E        Gray Iron       28.0 kg   6 stages
+
+INVENTORY (7):
+  Gray Iron Scrap       15.5t  (min 5.0t)
+  Ductile Iron Scrap     8.2t  (min 3.0t)
+  Aluminum Ingots        4.1t  (min 2.0t)
+  Bronze Ingots          2.8t  (min 1.0t)
+  Foundry Sand          42.0t  (min 10.0t)
+  Magnesium Alloy        0.9t  (min 0.5t)
+  Nitrogen Gas           1.2t  (min 0.3t)
+
+WORKERS (2):
+  Raju Patil    ID: W-001   PIN: 1111   Shift: Morning
+  Suresh Mane   ID: W-002   PIN: 2222   Shift: Morning
+
+ADMIN PIN: 0000
+
+----------------------------------------------------------------
+ WORKER PANEL  —  /login
+----------------------------------------------------------------
+Navbar: Parts · My Sessions · Inventory · मराठी toggle · Logout
+
+  /login                  Select worker card → enter PIN
+  /worker                 Parts list — tap to begin
+  /worker/product/:id     Stage overview — start session
+  /worker/session/:id     Step-by-step stage guidance
+  /worker/sessions        Personal history + resume active
+  /worker/inventory       Read-only stock view
+
+SESSION FEATURES:
+  - One stage shown at a time
+  - Countdown timer locks Done button until time is up
+  - Temperature alert — pulsing red dot + voice alert
+  - Step dots track overall progress
+  - Confirmation prompt before marking stage done
+  - Voice reads stage name (English or Marathi)
+  - Job complete screen with voice feedback
+
+----------------------------------------------------------------
+ ADMIN PANEL  —  /admin/login  PIN: 0000
+----------------------------------------------------------------
+Sidebar: Dashboard · Reports · Sessions · Inventory · Parts · QR Codes
+
+  /admin                  Stats + recent sessions + inventory
+  /admin/reports          Worker performance + part production
+  /admin/sessions         Full session list — all workers
+  /admin/inventory        Update stock levels, low-stock alerts
+  /admin/parts            View all parts + stages
+  /admin/parts/new        Add new part + dynamic stage builder
+  /admin/parts/:id/edit   Edit part details + all stages
+  /admin/parts/:id/delete Delete part and all its stages
+  /admin/qrcodes          Print-ready QR codes for all parts
+
+----------------------------------------------------------------
+ KEY FEATURES
+----------------------------------------------------------------
+QR Scanning       Scan part bin QR → instantly starts session
+Stage Gating      Cannot skip a stage, must check off each one
+Countdown Timer   Done button locked until stage timer runs out
+Temp Alerts       Red pulsing dot + auto voice for heat stages
+Voice Prompts     Fires on temp stages and job completion
+Bilingual UI      English / मराठी — full UI + voice switch
+                  Persists via localStorage, Hindi fallback voice
+PIN Login         Worker selects name card then enters PIN
+                  Admin has separate login at /admin/login
+Parts CRUD        Admin can add, edit, delete parts + stages
+Inventory Mgmt    Admin updates stock, low-stock warnings
+Reports           Per-worker stats + per-part production counts
+
+----------------------------------------------------------------
+ RUNNING THE PROJECT
+----------------------------------------------------------------
+First time setup:
+  npm install
+  node db/seed.js
+  npm start
+
+Development (auto-reload):
+  npm run dev
+
+Reset database:
+  node db/seed.js
+
+Windows one-click:
+  Double-click setup.bat
+
+Open browser at: http://localhost:3000
+
+----------------------------------------------------------------
+ FILE COUNT SUMMARY
+----------------------------------------------------------------
+Controllers  : 2  (productController, adminController)
+Models       : 4  (Product, WorkSession, Inventory, Worker)
+Routes       : 1  (index.js — 20 routes)
+Views        : 15 (8 admin, 6 worker, 1 error)
+Partials     : 4  (header, footer, navbar, sidebar)
+Public JS    : 2  (app.js, translations.js)
+CSS          : 1  (style.css)
+DB Files     : 2  (database.js, seed.js)
+
+================================================================
